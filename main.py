@@ -44,7 +44,7 @@ def predict_match(request: MatchRequest):
     return {
         "home_team": request.home_team,
         "away_team": request.away_team,
-        "outcome": outcome,
+        "prediction": outcome,
         "probabilities" : {
             "home_win": probs[0],
             "draw": probs[1],
