@@ -1,5 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+import joblib
+import pandas as pd
 from pydantic import BaseModel
 app = FastAPI(title = "Match Predictor")
 
@@ -10,20 +12,27 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-AVAILABLE_TEAMS = [
-    "Arsenal",
-    "Chelsea",
-    "Liverpool",
-    "Manchester City",
-    "Manchester United"
-]
+ARTIFACT = joblib.load("best_model.pkl")
+MODEL = ARTIFACT["model"]
+MODEL_COLUMNS = ARTIFACT["columns"]
+AVAILABLE_TEAMS = ARTIFACT["teams"]
+
 
 class MatchRequest(BaseModel):
     home_team: str
     away_team: str
 
 def get_model_prediction(home_team: str, away_team: str):
-    probs = [.62, 0.23, 0.15]
+    # تجهيز المدخلات بنفس أسماء الأعمدة اللي اتدرب عليها الموديل
+    input_df = pd.DataFrame([{"HomeTeam": home_team, "AwayTeam": away_team}])
+    input_encoded = pd.get_dummies(input_df).reindex(
+        columns=MODEL_COLUMNS, fill_value=0
+    )
+
+    # حساب الاحتمالات من الموديل الحقيقي
+    probs = MODEL.predict_proba(input_encoded)[0].tolist()
+    probs = [round(p, 2) for p in probs]
+
     outcomes = ["Home Win", "Draw", "Away Win"]
     best_index = probs.index(max(probs))
 
@@ -51,3 +60,8 @@ def predict_match(request: MatchRequest):
             "away_win": probs[2]
         }
     }
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
