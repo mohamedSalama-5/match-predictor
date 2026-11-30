@@ -53,15 +53,15 @@ def prepare_serie_a():
     df.columns = df.columns.str.strip()
     cols_lower = {c.lower(): c for c in df.columns}
 
-    # نفلتر ماتشات الأرض بس عشان كل ماتش يتسجل مرة واحدة مش مرتين
+    # Keep home matches only so each match is recorded once.
     df = df[df[cols_lower["venue"]] == "Home"].copy()
 
-    # استبعاد الموسم الحالي غير المكتمل (2025)
+    # Exclude the current incomplete season (2025).
     season_num = pd.to_numeric(df[cols_lower["season"]], errors="coerce")
     df = df[season_num != 2025].copy()
     season_num = season_num[season_num != 2025].astype(int)
 
-    # توحيد صيغة الموسم لتكون مثل 2023-24 و 2024-25
+    # Normalize seasons to formats such as 2023-24 and 2024-25.
     df["Season"] = (
         season_num.astype(str) + "-" + (season_num + 1).astype(str).str[-2:]
     )

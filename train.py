@@ -17,7 +17,7 @@ for league_name, file_path in LEAGUES_FILES.items():
     print(f"\n================ {league_name} ================")
     df = pd.read_csv(file_path)
 
-    # اختيار آخر 5 مواسم مكتملة (300+ ماتش عشان يشمل الألماني 306 وباقي الدوريات 380)
+    # Select the last 5 complete seasons (300+ matches covers Germany's 306 and other leagues' 380).
     season_counts = df["Season"].value_counts()
     complete_seasons = season_counts[season_counts >= 300].index
     recent_seasons = sorted(complete_seasons)[-5:]
