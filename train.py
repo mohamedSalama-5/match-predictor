@@ -2,7 +2,8 @@ import joblib
 import pandas as pd
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import train_test_split
-from sklearn.neural_network import MLPClassifier
+from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 
 LEAGUES_FILES = {
     "Premier League": "data/clean/PremierLeague_clean.csv",
@@ -40,31 +41,21 @@ for league_name, file_path in LEAGUES_FILES.items():
     )
 
     models = {
-        "Shallow NN (1 Hidden Layer - 32)": MLPClassifier(
-            hidden_layer_sizes=(32,),
-            activation="relu",
-            solver="adam",
-            alpha=0.01,
-            max_iter=500,
-            early_stopping=True,
+
+        "Logistic Regression": LogisticRegression(
+            max_iter=1000,
+            C=1.0,
             random_state=42,
         ),
-        "Deep NN - ReLU (2 Hidden Layers - 64, 32)": MLPClassifier(
-            hidden_layer_sizes=(64, 32),
-            activation="relu",
-            solver="adam",
-            alpha=0.01,
-            max_iter=500,
-            early_stopping=True,
+        "Random Forest": RandomForestClassifier(
+            n_estimators=200,
+            max_depth=10,
             random_state=42,
         ),
-        "Deep NN - Tanh (3 Hidden Layers - 128, 64, 32)": MLPClassifier(
-            hidden_layer_sizes=(128, 64, 32),
-            activation="tanh",
-            solver="adam",
-            alpha=0.01,
-            max_iter=500,
-            early_stopping=True,
+        "Gradient Boosting": GradientBoostingClassifier(
+            n_estimators=150,
+            learning_rate=0.05,
+            max_depth=4,
             random_state=42,
         ),
     }
@@ -83,7 +74,7 @@ for league_name, file_path in LEAGUES_FILES.items():
             best_name = name
             best_model = model
 
-    print(f"✅ Winner for {league_name}: {best_name} ({best_acc:.4f})")
+    print(f" Winner for {league_name}: {best_name} ({best_acc:.4f})")
 
     artifacts[league_name] = {
         "model": best_model,
